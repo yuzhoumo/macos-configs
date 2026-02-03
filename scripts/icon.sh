@@ -4,12 +4,9 @@
 # License: GNU GPLv3
 
 apps=(
-  "Deluge"
   "Firefox"
   "Flux"
   "ImageOptim"
-  "Ledger Live"
-  "Obsidian"
   "Spotify"
   "Synology Drive Client"
   "Tor Browser"

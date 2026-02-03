@@ -5,12 +5,11 @@
 
 apps=(
   "System Settings"
-  "Proton Mail"
-  "Obsidian"
   "Spotify"
   "Firefox"
   "Ghostty"
   "Calendar"
+  "Messages"
 )
 
 launchservices_path="/System/Library/Frameworks/CoreServices.framework"
