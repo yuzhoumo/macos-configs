@@ -8,8 +8,8 @@ apps=(
   "Spotify"
   "Firefox"
   "Ghostty"
-  "Calendar"
   "Messages"
+  "Calendar"
 )
 
 launchservices_path="/System/Library/Frameworks/CoreServices.framework"
