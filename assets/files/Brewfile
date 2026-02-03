@@ -1,0 +1,30 @@
+# Brewfile for Homebrew packages
+# Author: Yuzhou "Joe" Mo (@yuzhoumo)
+# License: GNU GPLv3
+
+# CLI tools
+brew "neovim"
+brew "tmux"
+brew "findutils"
+brew "gnupg"
+brew "bash"
+brew "go"
+brew "uv"
+brew "htop"
+brew "tree"
+brew "wget"
+
+# Casks (GUI applications)
+cask "ghostty"
+cask "flux"
+cask "bitwarden"
+cask "synology-drive"
+cask "firefox"
+cask "signal"
+cask "protonvpn"
+cask "spotify"
+cask "tor-browser"
+cask "rectangle"
+cask "vlc"
+cask "keka"
+cask "imageoptim"

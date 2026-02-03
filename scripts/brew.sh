@@ -3,48 +3,7 @@
 # Author: Yuzhou "Joe" Mo (@yuzhoumo)
 # License: GNU GPLv3
 
-casks=(
-  ghostty
-  flux
-  bitwarden
-  synology-drive
-  firefox
-  signal
-  protonvpn
-  spotify
-  tor-browser
-  rectangle
-  vlc
-  keka
-  imageoptim
-)
-
-cli=(
-  neovim
-  tmux
-  findutils
-  gnupg
-  bash
-  go
-  uv
-  htop
-  tree
-  wget
-)
-
-pueue_group="brew_install"
-
 set -e # Exit if any command fails
-
-# Cleanup function
-finish() {
-  if pueue >/dev/null 2>&1; then
-    pueue reset
-    pueue group | grep "${pueue_group}" > /dev/null &&
-      pueue group remove "${pueue_group}"
-  fi
-}
-trap finish EXIT
 
 # Trigger exit on interrupt
 ctrlc() {
@@ -72,67 +31,13 @@ brew analytics off
 printf "Upgrading any already-installed formulae...\n"
 brew upgrade
 
-# Install pueue if not already installed
-command -v pueue >/dev/null 2>&1 || brew install pueue || exit
-
-# Start pueue in background if it isn't already running
-pueue >/dev/null 2>&1 || pueued --daemonize
-
-# Save set of already-installed packages
-declare -A already_installed && \
-  for i in $(brew list); do already_installed["$i"]=1; done
-
-# Set to 1 if any cask/cli package needs to be installed
-cli_flag=0; cask_flag=0
-
-# Setup pueue group for install tasks
-pueue group add "${pueue_group}"
-
-# Parallelize 4 install processes at a time
-pueue parallel 4 --group "${pueue_group}"
-
-printf "Installing casks...\n"
-
-# Install casks in parallel
-for app_name in "${casks[@]}"; do
-  if [[ "${already_installed["$app_name"]}" -ne 1 ]]; then
-    pueue add -g "${pueue_group}" "brew install --cask $app_name"
-    cask_flag=1
-  else
-    printf "Package already installed: %s\n" "${app_name}"
-  fi
-done
-
-printf "Fetching cli packages...\n"
-
-# Fetch cli packages in parallel (defer install to happen serially)
-for app_name in "${cli[@]}"; do
-  if [[ "${already_installed["$app_name"]}" -ne 1 ]]; then
-    pueue add -g "${pueue_group}" "brew fetch $app_name"
-    cli_flag=1
-  else
-    printf "Package already installed: %s\n" "${app_name}"
-  fi
-done
-
-# Wait on pueue group if anything was fetched/installed
-if [[ "$cli_flag" -eq 1 || "$cask_flag" -eq 1 ]]; then
-  sleep 3 && pueue status
-  pueue wait -g "${pueue_group}"
-fi
-
-printf "Installing cli packages...\n"
-
-# Install cli packages serially (prevent conflicting dependencies)
-for app_name in "${cli[@]}"; do
-  [[ "${already_installed["$app_name"]}" -ne 1 ]] && \
-    brew install "${app_name}"
-done
+printf "Installing packages from Brewfile...\n"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+brew bundle --file="${SCRIPT_DIR}/../assets/files/Brewfile" --verbose
 
 # Disable "Are you sure you want to open..." dialog on installed casks
-[[ "$cask_flag" -eq 1 ]] && \
-  printf "Disabling Gatekeeper quarantine on all installed applications...\n"; \
-  sudo xattr -dr com.apple.quarantine /Applications 2>/dev/null
+printf "Disabling Gatekeeper quarantine on all installed applications...\n"
+sudo xattr -dr com.apple.quarantine /Applications 2>/dev/null
 
 printf "Cleanup brew...\n"
 brew cleanup
