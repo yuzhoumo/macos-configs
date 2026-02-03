@@ -193,6 +193,9 @@ defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 # Increase window resize speed for Cocoa applications
 defaults write NSGlobalDomain NSWindowResizeTime -float 0.001
 
+# Disable the startup chime on boot
+sudo nvram StartupMute=%01
+
 ###############################################################################
 # Finder                                                                      #
 ###############################################################################
