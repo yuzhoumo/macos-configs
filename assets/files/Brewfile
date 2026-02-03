@@ -2,7 +2,6 @@
 # Author: Yuzhou "Joe" Mo (@yuzhoumo)
 # License: GNU GPLv3
 
-# CLI tools
 brew "neovim"
 brew "tmux"
 brew "findutils"
@@ -14,7 +13,6 @@ brew "htop"
 brew "tree"
 brew "wget"
 
-# Casks (GUI applications)
 cask "ghostty"
 cask "flux"
 cask "bitwarden"

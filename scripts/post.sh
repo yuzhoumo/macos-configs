@@ -3,13 +3,6 @@
 # Author: Yuzhou "Joe" Mo (@yuzhoumo)
 # License: GNU GPLv3
 
-# Cleanup function
-finish() {
-  command -v mysides >/dev/null 2>&1 && brew uninstall mysides
-  command -v defaultbrowser >/dev/null 2>&1 && brew uninstall defaultbrowser
-}
-trap finish EXIT
-
 # Trigger exit on interrupt
 ctrlc() {
   printf "Exiting...\n"
@@ -20,7 +13,7 @@ trap ctrlc INT
 # Ask for the administrator password upfront
 sudo --validate
 
-# Keep-alive: update existing `sudo` time stamp until `macos.sh` has finished
+# Keep-alive: update existing `sudo` time stamp until script has finished
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
 
 # Navigate to current directory
@@ -50,7 +43,8 @@ osascript -e "tell application \"Finder\" to set desktop picture to \
   cp "${user_picture}" "${HOME}/Pictures/profile.png"
 
   # Delete old profile picture
-  dscl . delete "${HOME}" JPEGPhoto && dscl . delete "${HOME}" Picture
+  dscl . delete "${HOME}" JPEGPhoto 2>/dev/null
+  dscl . delete "${HOME}" Picture 2>/dev/null
 
   attrs="dsRecTypeStandard:Users 2 dsAttrTypeStandard:RecordName "
   attrs+="externalbinary:dsAttrTypeStandard:JPEGPhoto"
@@ -62,31 +56,50 @@ osascript -e "tell application \"Finder\" to set desktop picture to \
   sudo /usr/bin/dsimport "${tmpfile}" /Local/Default M; rm "${tmpfile}"
 }
 
-# Set default browser to Firefox
+# Set default browser to Firefox using native macOS approach
 printf 'Setting default browser...\n'
-brew install defaultbrowser
-defaultbrowser firefox
-brew uninstall defaultbrowser
 
-# Set Finder favorites
+# First, ensure Firefox is registered as a browser by opening it briefly
+open -a "Firefox" --background 2>/dev/null && sleep 2
+
+# Use swift to set default browser natively
+/usr/bin/swift - <<'SWIFT_EOF'
+import Foundation
+import CoreServices
+import UniformTypeIdentifiers
+
+// Set Firefox as default browser for http and https
+let firefoxBundleID = "org.mozilla.firefox" as CFString
+
+LSSetDefaultHandlerForURLScheme("http" as CFString, firefoxBundleID)
+LSSetDefaultHandlerForURLScheme("https" as CFString, firefoxBundleID)
+LSSetDefaultRoleHandlerForContentType(UTType.html.identifier as CFString, .viewer, firefoxBundleID)
+
+print("Default browser set to Firefox")
+SWIFT_EOF
+
+# Set Finder sidebar favorites using native LSSharedFileList API
+# Compiles a small Objective-C tool on-the-fly
 printf 'Setting favorites in Finder sidebar...\n'
-brew install mysides
-mysides remove Recents > /dev/null
-mysides remove Documents > /dev/null
 
-# Install Rosetta if on Apple Silicon (mysides is built for x86)
-[ "$(arch)" = 'arm64' ] && softwareupdate --install-rosetta --agree-to-license
+sidebar_tool="../assets/bin/sidebar"
 
-mysides add home file://"${HOME}" > /dev/null
-mysides add Desktop file://"${HOME}"/Desktop > /dev/null
-mysides add Downloads file://"${HOME}"/Downloads > /dev/null
-mysides add Applications file:///Applications > /dev/null
-mysides add AirDrop nwnode://domain-AirDrop > /dev/null
-brew uninstall mysides
+# Configure sidebar favorites
+"${sidebar_tool}" remove Documents
+"${sidebar_tool}" add home "file://${HOME}"
+"${sidebar_tool}" add Desktop "file://${HOME}/Desktop"
+"${sidebar_tool}" add Downloads "file://${HOME}/Downloads"
+"${sidebar_tool}" add Applications file:///Applications
+"${sidebar_tool}" add AirDrop nwnode://domain-AirDrop
+
+# Cleanup
+printf 'Finder sidebar configured.\n'
 
 # Copy Firefox user.js to all default profiles
 printf "Setting user.js file for default Firefox profiles...\n"
-for profile in $(ls "${ff_profiles_dir}" | grep default); do
-  cp ../assets/files/user.js "${ff_profiles_dir}/${profile}"
-  printf "Found profile: %s\n" "${ff_profiles_dir}/${profile}"
+for profile in "${ff_profiles_dir}"/*default*; do
+  if [[ -d "${profile}" ]]; then
+    cp ../assets/files/user.js "${profile}/"
+    printf "Found profile: %s\n" "${profile}"
+  fi
 done
