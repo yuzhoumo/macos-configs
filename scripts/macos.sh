@@ -341,6 +341,9 @@ defaults write com.apple.dock showLaunchpadGestureEnabled -int 0
 # Make Dock icons of hidden applications translucent
 defaults write com.apple.dock showhidden -bool true
 
+# Make Dock vertical
+defaults write com.apple.dock orientation -string left
+
 ###############################################################################
 # Applications                                                                #
 ###############################################################################
