@@ -21,6 +21,12 @@ user_pref("browser.startup.homepage", "https://start.duckduckgo.com/");
 /* Move sidebar to the right */
 user_pref("sidebar.position_start", false);
 
+/* Enable vertical tabs */
+user_pref("sidebar.verticalTabs", true);
+
+/* Disable AI chatbot */
+user_pref("browser.ml.chat.enabled", false);
+
 /* Show and enable compact mode (FF89) */
 user_pref("browser.compactmode.show", true);
 user_pref("browser.uidensity", 1);
@@ -110,7 +116,7 @@ user_pref("beacon.enabled", false);
 /* Disable Studies*/
 user_pref("app.shield.optoutstudies.enabled", false);
 
-/* Disable Normandy/Shield 
+/* Disable Normandy/Shield
  * Shield is a telemetry system that can push and test "recipes" */
 user_pref("app.normandy.enabled", false);
 user_pref("app.normandy.api_url", "");
@@ -222,13 +228,13 @@ user_pref("privacy.clearOnShutdown.sessions", true);
 user_pref("privacy.clearOnShutdown.offlineApps", false);
 user_pref("privacy.clearOnShutdown.cookies", false);
 
-/* Reset default "Time range to clear" for "Clear Recent History" 
+/* Reset default "Time range to clear" for "Clear Recent History"
  * 0=everything, 1=last hour, 2=last two hours, 3=last four hours, 4=today */
 user_pref("privacy.sanitize.timeSpan", 0);
 
 /* Reset default items to clear with Ctrl-Shift-Del
  * This dialog can also be accessed from the menu History>Clear Recent History */
-user_pref("privacy.cpd.cache", true); 
+user_pref("privacy.cpd.cache", true);
 user_pref("privacy.cpd.formdata", true);
 user_pref("privacy.cpd.history", true);
 user_pref("privacy.cpd.sessions", true);

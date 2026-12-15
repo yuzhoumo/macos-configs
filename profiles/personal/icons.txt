@@ -1,0 +1,5 @@
+# Additional apps to set icons for (personal)
+ImageOptim
+Synology Drive Client
+Tor Browser
+VLC

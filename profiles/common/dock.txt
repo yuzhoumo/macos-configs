@@ -1,0 +1,5 @@
+# Common dock apps
+System Settings
+Spotify
+Firefox
+Ghostty

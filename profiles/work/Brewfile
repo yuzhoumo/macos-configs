@@ -1,0 +1,13 @@
+# Brewfile for Homebrew packages
+# Author: Yuzhou "Joe" Mo (@yuzhoumo)
+# License: GNU GPLv3
+
+brew "bazel"
+brew "docker"
+brew "azure-cli"
+brew "powershell"
+
+cask "docker-desktop"
+cask "git-credential-manager"
+cask "microsoft-teams"
+cask "microsoft-outlook"

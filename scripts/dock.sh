@@ -3,14 +3,26 @@
 # Author: Yuzhou "Joe" Mo (@yuzhoumo)
 # License: GNU GPLv3
 
-apps=(
-  "System Settings"
-  "Spotify"
-  "Firefox"
-  "Ghostty"
-  "Messages"
-  "Calendar"
-)
+PROFILE="$1"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROFILES_DIR="${SCRIPT_DIR}/../profiles"
+
+if [[ -z "${PROFILE}" ]]; then
+  printf "\x1b[31mError: No profile specified.\x1b[0m\n"
+  exit 1
+fi
+
+# Read dock apps from common + profile dock.txt files
+apps=()
+for dock_file in "${PROFILES_DIR}/common/dock.txt" "${PROFILES_DIR}/${PROFILE}/dock.txt"; do
+  if [[ -f "${dock_file}" ]]; then
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      # Skip empty lines and comments
+      [[ -z "$line" || "$line" == \#* ]] && continue
+      apps+=("$line")
+    done < "${dock_file}"
+  fi
+done
 
 launchservices_path="/System/Library/Frameworks/CoreServices.framework"
 launchservices_path+="/Versions/A/Frameworks/LaunchServices.framework"

@@ -1,0 +1,9 @@
+# Brewfile for Homebrew packages
+# Author: Yuzhou "Joe" Mo (@yuzhoumo)
+# License: GNU GPLv3
+
+cask "discord"
+cask "imageoptim"
+cask "signal"
+cask "tor-browser"
+cask "vlc"

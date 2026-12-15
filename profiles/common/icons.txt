@@ -1,0 +1,4 @@
+# Common apps to set icons for
+Firefox
+Flux
+Spotify

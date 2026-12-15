@@ -5,6 +5,18 @@
 # License: GNU GPLv3
 # 2026-02-02: Updated for macOS 26.2 Tahoe
 
+PROFILE="$1"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROFILES_DIR="${SCRIPT_DIR}/../profiles"
+
+if [[ -z "${PROFILE}" ]]; then
+  printf "\x1b[31mError: No profile specified.\x1b[0m\n"
+  exit 1
+fi
+
+# Load profile config
+source "${PROFILES_DIR}/${PROFILE}/config.sh"
+
 # Close any open System Settings panes, to prevent them from overriding
 # settings we're about to change
 osascript -e 'tell application "System Settings" to quit' 2>/dev/null
@@ -14,7 +26,7 @@ sudo --validate
 
 # Keep-alive: update existing `sudo` time stamp until script has finished
 while true; do sudo -n true; sleep 60; kill -0 "$$" || exit; done 2>/dev/null &
-printf "Configuring system settings...\n"
+printf "Configuring system settings for profile: %s\n" "${PROFILE}"
 
 ###############################################################################
 # Privacy & Security                                                          #
@@ -161,10 +173,10 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 ###############################################################################
 
 # Set computer name (as done via System Settings > General > About > Name)
-sudo scutil --set ComputerName "spinner"
-sudo scutil --set HostName "spinner"
-sudo scutil --set LocalHostName "spinner"
-sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "spinner"
+sudo scutil --set ComputerName "${HOSTNAME}"
+sudo scutil --set HostName "${HOSTNAME}"
+sudo scutil --set LocalHostName "${HOSTNAME}"
+sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.smb.server NetBIOSName -string "${HOSTNAME}"
 
 # Show battery percentage in menu bar
 defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true

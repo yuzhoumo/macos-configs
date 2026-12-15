@@ -12,6 +12,15 @@ ctrlc() {
 }
 trap ctrlc INT
 
+PROFILE="$1"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROFILES_DIR="${SCRIPT_DIR}/../profiles"
+
+if [[ -z "${PROFILE}" ]]; then
+  printf "\x1b[31mError: No profile specified.\x1b[0m\n"
+  exit 1
+fi
+
 # Ask for the administrator password upfront
 sudo --validate
 
@@ -31,9 +40,18 @@ brew analytics off
 printf "Upgrading any already-installed formulae...\n"
 brew upgrade
 
-printf "Installing packages from Brewfile...\n"
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-brew bundle --file="${SCRIPT_DIR}/../assets/files/Brewfile" --verbose
+# Install from common Brewfile first, then profile-specific
+printf "Installing packages from Brewfiles (common + %s)...\n" "${PROFILE}"
+
+if [[ -f "${PROFILES_DIR}/common/Brewfile" ]]; then
+  printf "Installing common packages...\n"
+  brew bundle --file="${PROFILES_DIR}/common/Brewfile" --verbose
+fi
+
+if [[ -f "${PROFILES_DIR}/${PROFILE}/Brewfile" ]]; then
+  printf "Installing %s packages...\n" "${PROFILE}"
+  brew bundle --file="${PROFILES_DIR}/${PROFILE}/Brewfile" --verbose
+fi
 
 # Disable "Are you sure you want to open..." dialog on installed casks
 printf "Disabling Gatekeeper quarantine on all installed applications...\n"

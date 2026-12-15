@@ -3,11 +3,9 @@
 # Author: Yuzhou "Joe" Mo (@yuzhoumo)
 # License: GNU GPLv3
 
-fonts_dir="../assets/fonts"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+fonts_dir="${SCRIPT_DIR}/../common/fonts"
 install_location="$HOME/Library/Fonts"
-
-# Navigate to current directory
-cd "$(dirname "${0}")" || exit
 
 fonts=$( find "${fonts_dir}" -name '*.[o,t]tf' )
 

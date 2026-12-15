@@ -1,0 +1,3 @@
+# Additional dock apps for work profile
+Microsoft Outlook
+Microsoft Teams

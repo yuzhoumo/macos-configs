@@ -10,6 +10,16 @@ ctrlc() {
 }
 trap ctrlc INT
 
+PROFILE="$1"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+PROFILES_DIR="${SCRIPT_DIR}/../profiles"
+COMMON_DIR="${SCRIPT_DIR}/../common"
+
+if [[ -z "${PROFILE}" ]]; then
+  printf "\x1b[31mError: No profile specified.\x1b[0m\n"
+  exit 1
+fi
+
 # Ask for the administrator password upfront
 sudo --validate
 
@@ -26,8 +36,8 @@ export PATH="/opt/homebrew/bin:$PATH"
 # Personalization                                                             #
 ###############################################################################
 
-user_picture="../assets/images/profile.png"
-user_wallpaper="../assets/images/wallpaper.jpg"
+user_picture="${COMMON_DIR}/images/profile.png"
+user_wallpaper="${COMMON_DIR}/images/wallpaper.jpg"
 ff_profiles_dir="${HOME}/Library/Application Support/Firefox/Profiles"
 
 # Set desktop wallpaper
@@ -82,7 +92,7 @@ SWIFT_EOF
 # Compiles a small Objective-C tool on-the-fly
 printf 'Setting favorites in Finder sidebar...\n'
 
-sidebar_tool="../assets/bin/sidebar"
+sidebar_tool="${COMMON_DIR}/bin/sidebar"
 
 # Configure sidebar favorites
 "${sidebar_tool}" remove Documents
@@ -95,11 +105,20 @@ sidebar_tool="../assets/bin/sidebar"
 # Cleanup
 printf 'Finder sidebar configured.\n'
 
-# Copy Firefox user.js to all default profiles
+# Copy Firefox user.js to all default profiles (check profile-specific first, then common)
 printf "Setting user.js file for default Firefox profiles...\n"
-for profile in "${ff_profiles_dir}"/*default*; do
-  if [[ -d "${profile}" ]]; then
-    cp ../assets/files/user.js "${profile}/"
-    printf "Found profile: %s\n" "${profile}"
-  fi
-done
+user_js=""
+if [[ -f "${PROFILES_DIR}/${PROFILE}/user.js" ]]; then
+  user_js="${PROFILES_DIR}/${PROFILE}/user.js"
+elif [[ -f "${PROFILES_DIR}/common/user.js" ]]; then
+  user_js="${PROFILES_DIR}/common/user.js"
+fi
+
+if [[ -n "${user_js}" ]]; then
+  for profile in "${ff_profiles_dir}"/*default*; do
+    if [[ -d "${profile}" ]]; then
+      cp "${user_js}" "${profile}/"
+      printf "Found profile: %s\n" "${profile}"
+    fi
+  done
+fi
